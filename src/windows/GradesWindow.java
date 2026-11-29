@@ -70,6 +70,11 @@ public class GradesWindow extends JFrame {
         panel.add(scrollPane, BorderLayout.CENTER);
         panel.add(createControls(), BorderLayout.SOUTH);
 
+        table.getModel().addTableModelListener(
+                event -> refreshAverage());
+
+        refreshAverage();
+
         setVisible(true);
     }
 
@@ -183,17 +188,23 @@ public class GradesWindow extends JFrame {
         }
     }
 
-    private void calculateAverage() {
+    private void refreshAverage() {
         double average = table.getAverage();
 
         if (Double.isNaN(average)) {
             averageLabel.setText("Promedio: --");
-
-            JOptionPane.showMessageDialog(
-                    this, "No hay notas");
         } else {
             averageLabel.setText(
                     String.format("Promedio: %.2f", average));
+        }
+    }
+
+    private void calculateAverage() {
+        refreshAverage();
+
+        if (Double.isNaN(table.getAverage())) {
+            JOptionPane.showMessageDialog(
+                    this, "No hay notas");
         }
     }
 }

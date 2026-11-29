@@ -3,14 +3,15 @@ package windows;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
-import java.awt.FlowLayout;
 import java.awt.Font;
+import java.awt.GridLayout;
 
 import javax.swing.BorderFactory;
 import javax.swing.JFrame;
 import javax.swing.JScrollPane;
 import javax.swing.JOptionPane;
 import javax.swing.JLabel;
+import javax.swing.SwingConstants;
 
 import ui.components.MyPanel;
 import ui.components.MyTable;
@@ -20,29 +21,37 @@ import ui.themes.BaseTheme;
 
 public class GradesWindow extends JFrame {
 
+    private final BaseTheme theme = new BaseTheme();
+
     private MyTable table;
     private MyTextField subjectInput;
     private MyTextField gradeInput;
     private JLabel averageLabel;
 
     public GradesWindow() {
-        setTitle("Grades Window");
+        setTitle("Registro de notas");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(920, 640);
         setMinimumSize(new Dimension(520, 620));
         setLocationRelativeTo(null);
 
-        BaseTheme baseTheme = new BaseTheme();
-
-        getContentPane().setBackground(baseTheme.primaryBase());
+        getContentPane().setBackground(theme.primaryBase());
 
         MyPanel panel = new MyPanel(
-                baseTheme, 10, new BorderLayout(0, 15));
+                theme, 10, new BorderLayout(0, 15));
 
         panel.setBorder(
                 BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
         add(panel);
+
+        JLabel title = new JLabel(
+                "Registro de calificaciones", SwingConstants.CENTER);
+
+        title.setFont(theme.font(Font.BOLD, 24));
+        title.setForeground(theme.textOverColor());
+
+        panel.add(title, BorderLayout.NORTH);
 
         String[] columns = { "Subject", "Grade" };
 
@@ -54,63 +63,75 @@ public class GradesWindow extends JFrame {
                 { "English", 48 }
         };
 
-        table = new MyTable(columns, data, baseTheme);
+        table = new MyTable(columns, data, theme);
 
         JScrollPane scrollPane = table.inScrollPane();
+
         panel.add(scrollPane, BorderLayout.CENTER);
+        panel.add(createControls(), BorderLayout.SOUTH);
 
-        MyPanel bottomPanel = new MyPanel(
-                baseTheme, 10, new BorderLayout(0, 5));
+        setVisible(true);
+    }
 
-        MyPanel inputPanel = new MyPanel(
-                baseTheme, 10, new FlowLayout(FlowLayout.CENTER, 12, 12));
+    private MyPanel createControls() {
 
-        MyPanel actionPanel = new MyPanel(
-                baseTheme, 10, new FlowLayout(FlowLayout.CENTER, 12, 12));
+        MyPanel controls = new MyPanel(
+                theme, 10, new BorderLayout(0, 15));
 
-        subjectInput = new MyTextField("Materia", baseTheme);
-        subjectInput.setPreferredSize(new Dimension(170, 32));
+        controls.setBorder(
+                BorderFactory.createEmptyBorder(15, 15, 15, 15));
 
-        gradeInput = new MyTextField("Nota", baseTheme);
-        gradeInput.setPreferredSize(new Dimension(80, 32));
+        MyPanel formPanel = new MyPanel(
+                theme, 10, new GridLayout(1, 3, 10, 0));
+
+        formPanel.setBorderColor(null);
+
+        subjectInput = new MyTextField("Materia", theme);
+        gradeInput = new MyTextField("0 - 100", theme);
+
+        subjectInput.setPreferredSize(new Dimension(120, 35));
+        gradeInput.setPreferredSize(new Dimension(80, 35));
 
         MyButton registerButton = new MyButton(
-                "Agregar", baseTheme, 10);
-
-        registerButton.setPreferredSize(new Dimension(100, 32));
+                "Agregar", theme, 10);
 
         MyButton removeButton = new MyButton(
-                "Borrar", baseTheme, 10);
-
-        removeButton.setPreferredSize(new Dimension(100, 32));
+                "Borrar", theme, 10);
 
         MyButton averageButton = new MyButton(
-                "Promedio", baseTheme, 10);
+                "Promedio", theme, 10);
 
-        averageButton.setPreferredSize(new Dimension(100, 32));
+        registerButton.setPreferredSize(new Dimension(100, 35));
+        removeButton.setPreferredSize(new Dimension(100, 35));
+        averageButton.setPreferredSize(new Dimension(100, 35));
 
-        averageLabel = new JLabel("Promedio: --");
-        averageLabel.setFont(baseTheme.font(Font.BOLD, 16));
-        averageLabel.setForeground(baseTheme.textOverColor());
+        formPanel.add(subjectInput);
+        formPanel.add(gradeInput);
+        formPanel.add(registerButton);
 
-        inputPanel.add(subjectInput);
-        inputPanel.add(gradeInput);
-        inputPanel.add(registerButton);
+        MyPanel actionsPanel = new MyPanel(
+                theme, 10, new GridLayout(1, 3, 10, 0));
 
-        actionPanel.add(removeButton);
-        actionPanel.add(averageButton);
-        actionPanel.add(averageLabel);
+        actionsPanel.setBorderColor(null);
 
-        bottomPanel.add(inputPanel, BorderLayout.NORTH);
-        bottomPanel.add(actionPanel, BorderLayout.SOUTH);
+        averageLabel = new JLabel(
+                "Promedio: --", SwingConstants.CENTER);
 
-        panel.add(bottomPanel, BorderLayout.SOUTH);
+        averageLabel.setFont(theme.font(Font.BOLD, 14));
+        averageLabel.setForeground(theme.textOverColor());
+
+        actionsPanel.add(removeButton);
+        actionsPanel.add(averageButton);
+        actionsPanel.add(averageLabel);
+
+        controls.add(formPanel, BorderLayout.NORTH);
+        controls.add(actionsPanel, BorderLayout.SOUTH);
 
         registerButton.addActionListener(event -> registerGrade());
         removeButton.addActionListener(event -> removeGrade());
         averageButton.addActionListener(event -> calculateAverage());
 
-        setVisible(true);
+        return controls;
     }
 
     private void registerGrade() {

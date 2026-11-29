@@ -1,3 +1,4 @@
+
 package ui.components;
 
 import java.awt.Color;
@@ -14,18 +15,21 @@ import javax.swing.table.JTableHeader;
 import ui.themes.Theme;
 
 public class MyTable extends JTable {
+
     private Theme theme;
     private DefaultTableModel model;
 
     public MyTable(String[] cStrings, Object[][] rData, Theme theme) {
         this.theme = theme;
+
         this.model = new DefaultTableModel(cStrings, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
                 return false;
             }
         };
-        this.setModel(this.model);
+
+        setModel(model);
 
         setFont(theme.font(Font.PLAIN, 14));
         setRowHeight(32);
@@ -38,10 +42,10 @@ public class MyTable extends JTable {
         setSelectionForeground(theme.textOverColor());
         setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         setFocusable(false);
+
         styleCells();
         styleHeader();
         setData(rData);
-
     }
 
     private void styleCells() {
@@ -52,6 +56,7 @@ public class MyTable extends JTable {
 
     private void styleHeader() {
         JTableHeader header = getTableHeader();
+
         header.setBackground(theme.buttonBackgroudColor());
         header.setForeground(theme.buttonTextColor());
         header.setFont(theme.font(Font.BOLD, 14));
@@ -61,6 +66,7 @@ public class MyTable extends JTable {
 
     public void setData(Object[][] data) {
         model.setRowCount(0);
+
         for (Object[] row : data) {
             model.addRow(row);
         }
@@ -70,12 +76,30 @@ public class MyTable extends JTable {
         model.addRow(row);
     }
 
-    public JScrollPane inScrollPane() {
-        JScrollPane scrollPane = new JScrollPane(this);
-        Color border = theme.buttonBorderColor();
-        scrollPane.setBorder(javax.swing.BorderFactory.createLineBorder(border));
-        scrollPane.getViewport().setBackground(theme.primaryBase());
-        return scrollPane;
+    public boolean removeSelectedRow() {
+        int row = getSelectedRow();
+
+        if (row < 0) {
+            return false;
+        }
+
+        model.removeRow(convertRowIndexToModel(row));
+        clearSelection();
+
+        return true;
     }
 
+    public JScrollPane inScrollPane() {
+        JScrollPane scrollPane = new JScrollPane(this);
+
+        Color border = theme.buttonBorderColor();
+
+        scrollPane.setBorder(
+                javax.swing.BorderFactory.createLineBorder(border));
+
+        scrollPane.getViewport().setBackground(theme.primaryBase());
+
+        return scrollPane;
+    }
 }
+

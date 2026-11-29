@@ -70,13 +70,20 @@ public class GradesWindow extends JFrame {
 
         registerButton.setPreferredSize(new Dimension(100, 32));
 
+        MyButton removeButton = new MyButton(
+                "Borrar", baseTheme, 10);
+
+        removeButton.setPreferredSize(new Dimension(100, 32));
+
         inputPanel.add(subjectInput);
         inputPanel.add(gradeInput);
         inputPanel.add(registerButton);
+        inputPanel.add(removeButton);
 
         panel.add(inputPanel, BorderLayout.SOUTH);
 
         registerButton.addActionListener(event -> registerGrade());
+        removeButton.addActionListener(event -> removeGrade());
 
         setVisible(true);
     }
@@ -119,6 +126,15 @@ public class GradesWindow extends JFrame {
         gradeInput.setText("");
 
         subjectInput.requestFocusInWindow();
+    }
+
+    private void removeGrade() {
+        boolean removed = table.removeSelectedRow();
+
+        if (!removed) {
+            JOptionPane.showMessageDialog(
+                    this, "Debe seleccionar una materia de la tabla.");
+        }
     }
 }
 

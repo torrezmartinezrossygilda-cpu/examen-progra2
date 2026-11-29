@@ -89,6 +89,23 @@ public class MyTable extends JTable {
         return true;
     }
 
+    public double getAverage() {
+        int totalRows = model.getRowCount();
+
+        if (totalRows == 0) {
+            return Double.NaN;
+        }
+
+        double total = 0;
+
+        for (int row = 0; row < totalRows; row++) {
+            Number grade = (Number) model.getValueAt(row, 1);
+            total += grade.doubleValue();
+        }
+
+        return total / totalRows;
+    }
+
     public JScrollPane inScrollPane() {
         JScrollPane scrollPane = new JScrollPane(this);
 

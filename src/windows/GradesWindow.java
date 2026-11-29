@@ -4,11 +4,13 @@ package windows;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
+import java.awt.Font;
 
 import javax.swing.BorderFactory;
 import javax.swing.JFrame;
 import javax.swing.JScrollPane;
 import javax.swing.JOptionPane;
+import javax.swing.JLabel;
 
 import ui.components.MyPanel;
 import ui.components.MyTable;
@@ -21,6 +23,7 @@ public class GradesWindow extends JFrame {
     private MyTable table;
     private MyTextField subjectInput;
     private MyTextField gradeInput;
+    private JLabel averageLabel;
 
     public GradesWindow() {
         setTitle("Grades Window");
@@ -56,7 +59,13 @@ public class GradesWindow extends JFrame {
         JScrollPane scrollPane = table.inScrollPane();
         panel.add(scrollPane, BorderLayout.CENTER);
 
+        MyPanel bottomPanel = new MyPanel(
+                baseTheme, 10, new BorderLayout(0, 5));
+
         MyPanel inputPanel = new MyPanel(
+                baseTheme, 10, new FlowLayout(FlowLayout.CENTER, 12, 12));
+
+        MyPanel actionPanel = new MyPanel(
                 baseTheme, 10, new FlowLayout(FlowLayout.CENTER, 12, 12));
 
         subjectInput = new MyTextField("Materia", baseTheme);
@@ -75,15 +84,31 @@ public class GradesWindow extends JFrame {
 
         removeButton.setPreferredSize(new Dimension(100, 32));
 
+        MyButton averageButton = new MyButton(
+                "Promedio", baseTheme, 10);
+
+        averageButton.setPreferredSize(new Dimension(100, 32));
+
+        averageLabel = new JLabel("Promedio: --");
+        averageLabel.setFont(baseTheme.font(Font.BOLD, 16));
+        averageLabel.setForeground(baseTheme.textOverColor());
+
         inputPanel.add(subjectInput);
         inputPanel.add(gradeInput);
         inputPanel.add(registerButton);
-        inputPanel.add(removeButton);
 
-        panel.add(inputPanel, BorderLayout.SOUTH);
+        actionPanel.add(removeButton);
+        actionPanel.add(averageButton);
+        actionPanel.add(averageLabel);
+
+        bottomPanel.add(inputPanel, BorderLayout.NORTH);
+        bottomPanel.add(actionPanel, BorderLayout.SOUTH);
+
+        panel.add(bottomPanel, BorderLayout.SOUTH);
 
         registerButton.addActionListener(event -> registerGrade());
         removeButton.addActionListener(event -> removeGrade());
+        averageButton.addActionListener(event -> calculateAverage());
 
         setVisible(true);
     }
@@ -134,6 +159,20 @@ public class GradesWindow extends JFrame {
         if (!removed) {
             JOptionPane.showMessageDialog(
                     this, "Debe seleccionar una materia de la tabla.");
+        }
+    }
+
+    private void calculateAverage() {
+        double average = table.getAverage();
+
+        if (Double.isNaN(average)) {
+            averageLabel.setText("Promedio: --");
+
+            JOptionPane.showMessageDialog(
+                    this, "No hay notas");
+        } else {
+            averageLabel.setText(
+                    String.format("Promedio: %.2f", average));
         }
     }
 }
